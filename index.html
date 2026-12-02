@@ -15,7 +15,7 @@ try {
   if (_terang[_t]) _r.classList.add('light');
 } catch (e) {}
 </script>
-<link rel="stylesheet" href="css/style.css?v=20261121a">
+<link rel="stylesheet" href="css/style.css?v=20261202a">
 </head>
 <body>
 
@@ -275,6 +275,10 @@ try {
         <div id="edit-banner" class="alert-w no-print" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <span>✏️ Mode edit kuitansi <strong id="edit-banner-no"></strong>. Perubahan dicatat di Log Aktivitas.</span>
           <button class="btn btn-o btn-sm" onclick="batalEdit()">Batal Edit</button>
+        </div>
+        <div id="copy-banner" class="alert-i no-print" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span>📑 Salinan dari kuitansi asli <strong id="copy-banner-no"></strong>, disimpan sebagai <strong>FIKTIF</strong>. Ubah isinya sesuai kebutuhan lalu klik Simpan.</span>
+          <button class="btn btn-o btn-sm" onclick="tanyaReset()">Batal Salin</button>
         </div>
         <div class="card no-print">
           <div class="chdr">Tipe Kuitansi</div>
@@ -565,7 +569,7 @@ try {
     </div><!-- /main -->
   </div><!-- /content-area -->
 </div><!-- /app -->
-<script src="js/config.js?v=20261121a"></script>
-<script src="js/app.js?v=20261121a"></script>
+<script src="js/config.js?v=20261202a"></script>
+<script src="js/app.js?v=20261202a"></script>
 </body>
 </html>

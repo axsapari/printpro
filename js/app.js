@@ -1571,11 +1571,20 @@ function autoNo() {
 }
 
 let _editId = null;   // id kuitansi yang sedang diedit (null = mode buat baru)
+let _salinDari = '';  // nomor kuitansi asli yang disalin (kosong = bukan salinan)
 
 function toggleDibayar() {
   const st = document.getElementById('q-status').value;
   const wrap = document.getElementById('q-dibayar-wrap');
   if (wrap) wrap.style.display = st === 'DP' ? '' : 'none';
+}
+
+function setModeSalin(no) {
+  _salinDari = no || '';
+  const b = document.getElementById('copy-banner');
+  if (b) b.style.display = _salinDari ? 'flex' : 'none';
+  const l = document.getElementById('copy-banner-no');
+  if (l) l.textContent = _salinDari;
 }
 
 function setModeEdit(on, no) {
@@ -1591,6 +1600,7 @@ function setModeEdit(on, no) {
 
 function resetKuitansi() {
   _editId = null;
+  setModeSalin('');
   setModeEdit(false);
   rows = [];
   renderRows();
@@ -1765,9 +1775,11 @@ async function simpanKuitansi() {
     };
     await dbInsertKwt(entry);
     await addLog('kuitansi', 'masuk',
-      `membuat kuitansi <strong>${k.no}</strong> untuk <strong>${k.pelanggan}</strong> — ${fmt(k.total)} [${k.tipe.toUpperCase()}]`);
+      `membuat kuitansi <strong>${k.no}</strong> untuk <strong>${k.pelanggan}</strong> — ${fmt(k.total)} [${k.tipe.toUpperCase()}]` +
+      (_salinDari ? ` (salinan dari kuitansi asli <strong>${_salinDari}</strong>)` : ''));
 
     setSyncBadge('ok', 'Tersimpan');
+    setModeSalin('');   // salinan sudah tersimpan: banner hilang agar simpan kedua tidak tercatat sebagai salinan
     _lastKwt = entry;
     previewKuitansi();
     showToast('Kuitansi Disimpan', `${k.no} — ${k.pelanggan} | ${fmt(k.total)}`, '🧾');
@@ -2529,6 +2541,7 @@ function renderRiwayat() {
   el.innerHTML = tampil.map(k => {
     const sisa = sisaKwt(k);
     const menu = [];
+    if (k.tipe === 'asli' && !k.batal) menu.push(`<button class="amenu-item" onclick="salinKeFiktif(${k.id})">📑 Salin jadi Fiktif</button>`);
     if (isOwner && !k.batal) menu.push(`<button class="amenu-item" onclick="editKwt(${k.id})">✏️ Edit kuitansi</button>`);
     if (isOwner && !k.batal) menu.push(`<button class="amenu-item" onclick="bukaBatal(${k.id})">⛔ Batalkan…</button>`);
     if (isOwner && k.batal)  menu.push(`<button class="amenu-item" onclick="pulihkanKwt(${k.id})">♻️ Pulihkan</button>`);
@@ -2659,6 +2672,32 @@ function editKwt(id) {
 }
 
 function batalEdit() { resetKuitansi(); }
+
+// Salin kuitansi ASLI menjadi draf kuitansi FIKTIF baru (nomor baru, tanggal hari ini).
+// Kuitansi asli tidak berubah; draf baru baru tersimpan setelah tombol Simpan ditekan.
+function salinKeFiktif(id) {
+  const k = _cache.kuitansi.find(x => x.id === id);
+  if (!k) return;
+  if (k.tipe !== 'asli') { showToast('Tidak Bisa Disalin', 'Hanya kuitansi berjenis ASLI yang bisa disalin menjadi fiktif.', '⚠️'); return; }
+  const kotor = rows.length > 0 || (document.getElementById('q-pelanggan').value || '').trim();
+  if (kotor && !confirm('Formulir kuitansi masih berisi data yang belum disimpan. Timpa dengan salinan dari ' + k.no + '?')) return;
+
+  goPage('kuitansi');
+  resetKuitansi();
+  const set = (i, v) => { document.getElementById(i).value = v == null ? '' : v; };
+  set('q-tipe', 'fiktif');
+  set('q-namapt', k.namapt); set('q-kontakpt', k.kontakpt); set('q-alamatpt', k.alamatpt);
+  set('q-tgl', todayISO()); set('q-status', k.status);
+  set('q-pelanggan', k.pelanggan); set('q-alamatpl', k.alamatpl); set('q-catatan', k.catatan);
+  set('q-diskon', k.diskon || 0); set('q-dibayar', k.status === 'DP' ? k.dibayar : '');
+  rows = (k.items || []).map(it => ({ id: Date.now() + Math.random(), d: it.d || '', q: it.q, h: it.h }));
+  renderRows();
+  onTipeChange(); toggleDibayar(); toggleIdentitas(false);
+  autoNo();          // nomor kuitansi baru (tidak memakai nomor kuitansi asli)
+  setModeSalin(k.no);
+  const main = document.querySelector('.main'); if (main) main.scrollTop = 0;
+  showToast('Salinan Siap Diedit', 'Ubah isinya, lalu klik Simpan untuk membuat kuitansi fiktif.', '📑', 5000);
+}
 
 async function simpanEdit(k) {
   if (!hanyaOwner()) return;

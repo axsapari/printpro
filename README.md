@@ -53,6 +53,10 @@ Jalankan `sql/003_edit_batal_piutang.sql` di Supabase SQL Editor (aman dijalanka
 
 Riwayat punya pencarian (nomor, pelanggan, alamat, catatan, status), filter tanggal dari–sampai, filter jenis (termasuk Piutang/Dibatalkan), dan halaman 20 data. Urutan: tanggal terbaru dulu.
 
+## Salin kuitansi asli menjadi fiktif
+
+Di Riwayat, menu **⋯ → 📑 Salin jadi Fiktif** pada kuitansi berjenis ASLI (yang tidak dibatalkan) membuka formulir berisi salinannya: jenis FIKTIF, nomor baru, tanggal hari ini, dan data pelanggan, item, diskon, serta catatan yang sama. Ubah sesuai kebutuhan lalu klik Simpan. Kuitansi asli tidak berubah, kuitansi fiktif tidak dihitung sebagai pemasukan, dan Log Aktivitas mencatat nomor kuitansi asli sumbernya. Tersedia untuk admin dan owner.
+
 ## Tampilan HP
 
 Di layar kecil menu menjadi panel geser (tombol ☰ di kiri atas), item kuitansi tampil sebagai kartu, dan bar Total + Simpan menempel di bawah formulir. Di Riwayat, aksi jarang dipakai (Edit, Batalkan, Pulihkan, Hapus permanen) ada di menu ⋯.
